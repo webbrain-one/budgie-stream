@@ -1,10 +1,34 @@
-const { app, BrowserWindow, Menu, Tray } = require("electron");
+const { app, BrowserWindow, Menu, Tray, dialog } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const path = require("path");
 const isDev = require("electron-is-dev");
 const { ipcMain } = require("electron");
 var ip = require("ip");
 let tray = null;
+
+const gotTheLock = app.requestSingleInstanceLock();
+
+if (gotTheLock) {
+  app.on("second-instance", () => {
+    const [win] = BrowserWindow.getAllWindows();
+    if (win) {
+      if (win.isMinimized()) {
+        win.restore();
+      }
+      win.show();
+      win.focus();
+    }
+  });
+} else {
+  dialog.showMessageBoxSync({
+    type: "info",
+    title: "Budgie Stream",
+    message: "Budgie Stream is already running",
+    detail: "The existing instance will be shown instead.",
+    buttons: ["OK"],
+  });
+  process.exit(0);
+}
 
 function createWindow() {
   // Create the browser window.
